@@ -1,0 +1,48 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.btn {
+  padding: 15px 40px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05); /* Subtle transparency */
+  border: 1px solid rgba(0, 255, 242, 0.3); /* Neon border */
+  border-radius: 50px; /* Rounded pill shape */
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  backdrop-filter: blur(10px); /* Blur effect */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn:hover {
+  background: #00fff2;
+  color: #0f172a;
+  box-shadow: 0 0 20px rgba(0, 255, 242, 0.6); /* Glow on hover */
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 200px;
+}
+
+.bar {
+  width: 12px;
+  height: 20px;
+  background-color: #00fff2;
+  border-radius: 6px;
+}
