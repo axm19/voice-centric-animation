@@ -1,50 +1,46 @@
 import { useState, useEffect, useRef } from 'react';
 
-export const useAudioAnalyzer = (fftSize = 64) => {
+const useAudioAnalyzer = () => {
   const [audioData, setAudioData] = useState(new Uint8Array(0));
-  const [isReady, setIsReady] = useState(false);
-  const audioContextRef = useRef(null);
-  const analyzerRef = useRef(null);
-  const sourceRef = useRef(null);
-  const animationFrameRef = useRef();
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const audioContext = useRef(null);
+  const analyzer = useRef(null);
+  const animationFrame = useRef(null);
 
-  const startAnalysis = async () => {
+  const startSpeech = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
-      analyzerRef.current = audioContextRef.current.createAnalyser();
-      analyzerRef.current.fftSize = fftSize; 
-
-      sourceRef.current = audioContextRef.current.createMediaStreamSource(stream);
-      sourceRef.current.connect(analyzerRef.current);
-
-      setIsReady(true);
-      const update = () => {
-        const dataArray = new Uint8Array(analyzerRef.current.frequencyBinCount);
-        analyzerRef.current.getByteFrequencyData(dataArray);
-        setAudioData([...dataArray]);
-        animationFrameRef.current = requestAnimationFrame(update);
-      };
-      update();
+      audioContext.current = new (window.AudioContext || window.webkitAudioContext)();
+      analyzer.current = audioContext.current.createAnalyser();
+      const source = audioContext.current.createMediaStreamSource(stream);
+      source.connect(analyzer.current);
+      analyzer.current.fftSize = 64; 
+      setIsAnalyzing(true);
     } catch (err) {
-      console.error("Mic access denied", err);
+      console.error("Microphone access denied", err);
     }
   };
 
-  const stopAnalysis = () => {
-    if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-    if (sourceRef.current) sourceRef.current.mediaStream.getTracks().forEach(t => t.stop());
-    if (audioContextRef.current) audioContextRef.current.close();
-    setIsReady(false);
+  const stopSpeech = () => {
+    if (audioContext.current) audioContext.current.close();
+    cancelAnimationFrame(animationFrame.current);
+    setIsAnalyzing(false);
     setAudioData(new Uint8Array(0));
   };
 
   useEffect(() => {
-    return () => {
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+    if (!isAnalyzing) return;
+    const updateData = () => {
+      const data = new Uint8Array(analyzer.current.frequencyBinCount);
+      analyzer.current.getByteFrequencyData(data);
+      setAudioData(data);
+      animationFrame.current = requestAnimationFrame(updateData);
     };
-  }, []);
+    updateData();
+    return () => cancelAnimationFrame(animationFrame.current);
+  }, [isAnalyzing]);
 
-  // THIS MUST BE INSIDE THE CURLY BRACES OF THE HOOK
-  return { audioData, startAnalysis, stopAnalysis, isReady };
+  return { audioData, isAnalyzing, startSpeech, stopSpeech };
 };
+
+export default useAudioAnalyzer;
